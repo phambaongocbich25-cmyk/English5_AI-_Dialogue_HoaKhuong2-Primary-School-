@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Alex AI - Smartest Version</title>
+    <style>
+        :root { --primary: #1a237e; --secondary: #0288d1; --accent: #ffd600; --bg: #f0f2f5; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; }
+        .app-card { width: 100%; max-width: 850px; background: white; border-radius: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); overflow: hidden; border: 4px solid #e0e0e0; }
+        .header { background: var(--primary); color: white; padding: 25px; text-align: center; }
+        .status-bar { background: #e3f2fd; padding: 10px; text-align: center; font-weight: bold; color: var(--secondary); font-size: 14px; }
+        
+        .chat-box { padding: 30px; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: url('https://www.transparenttextures.com/patterns/cubes.png'); }
+        .alex-msg { font-size: 28px; color: var(--primary); font-weight: 800; text-align: center; line-height: 1.4; margin-bottom: 20px; text-shadow: 1px 1px 0px #fff; }
+        .user-msg { font-size: 18px; color: #546e7a; italic; background: #eceff1; padding: 12px 25px; border-radius: 50px; border-left: 5px solid var(--secondary); }
+
+        .controls { padding: 20px; background: #fff; border-top: 1px solid #eee; }
+        .btn-mic { width: 100%; padding: 20px; border: none; border-radius: 50px; background: var(--primary); color: white; font-size: 22px; font-weight: bold; cursor: pointer; transition: all 0.3s; box-shadow: 0 8px 15px rgba(26,35,126,0.3); }
+        .btn-mic.recording { background: #d32f2f; animation: pulse 1.2s infinite; }
+        
+        .setup-area { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 20px; background: #f8f9fa; }
+        input, select { padding: 12px; border-radius: 12px; border: 2px solid #cfd8dc; font-size: 15px; }
+
+        .feedback { margin-top: 15px; padding: 15px; border-radius: 15px; background: #fff9c4; display: none; text-align: center; }
+        .correct { color: #2e7d32; font-weight: bold; }
+        .improve { color: #e65100; font-weight: bold; text-decoration: underline; cursor: pointer; }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(0.95); } 100% { transform: scale(1); } }
+        
+        .cert { display: none; padding: 40px; border: 15px double var(--accent); margin: 20px; text-align: center; background: white; position: relative; }
+        .cert h2 { font-family: 'Georgia', serif; color: #1a237e; font-size: 35px; }
+    </style>
+</head>
+<body>
+
+<div class="app-card">
+    <div class="header">
+        <h1 style="margin:0">SUPER ALEX AI 5.0</h1>
+        <small>Powered by Teachers: Mrs. Yen & Mrs. Bich</small>
+    </div>
+    
+    <div class="setup-area">
+        <input id="nameInp" placeholder="Student Name...">
+        <input id="classInp" placeholder="Class (e.g. 5/1)...">
+        <select id="modeSel" onchange="startFresh()">
+            <option value="std-ask">Mode: STUDENT ASKS (Alex Answers)</option>
+            <option value="ai-ask">Mode: ALEX ASKS (20 Units Practice)</option>
+        </select>
+        <select id="unitSel" onchange="startFresh()"></select>
+    </div>
+
+    <div class="status-bar" id="status">ALEX IS READY TO TALK!</div>
+
+    <div class="chat-box">
+        <div class="alex-msg" id="alexSaying">"Hello! I'm Alex. I'm very smart now. Ask me anything!"</div>
+        <div class="user-msg" id="userSaying">Click the button and say "Hello"</div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-mic" id="micBtn" onclick="toggleMic()">🎙 START SPEAKING</button>
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="cert" id="cert">
+        <h2>EXCELLENCE CERTIFICATE</h2>
+        <p>This award is presented to</p>
+        <h1 id="certName" style="font-family: 'Brush Script MT', cursive; color: #b8860b; font-size: 50px;"></h1>
+        <p>For outstanding performance in English Conversation!</p>
+        <div style="font-size: 40px">⭐⭐⭐⭐⭐</div>
+        <div style="display: flex; justify-content: space-around; margin-top: 30px; font-weight: bold; border-top: 1px solid #eee; padding-top: 20px;">
+            <span>Mrs. Tran Thi Kim Yen</span>
+            <span>Mrs. Pham Thi Ngoc Bich</span>
+        </div>
+    </div>
+</div>
+
+<audio id="clap" src="https://www.soundjay.com/human/applause-7.mp3"></audio>
+
+<script>
+// DỮ LIỆU CÂU HỎI 20 UNIT (Hệ thống hỏi)
+const units = {
+    1: ["Tell me about yourself?", "Where do you live?", "What's your favourite animal?"],
+    2: ["Do you live in a house or a flat?", "What's your address?", "What's your house like?"],
+    3: ["What nationality is she?", "What is your friend like?"],
+    4: ["What do you like doing in your free time?", "What do you do at the weekend?"],
+    5: ["What would you like to be in the future?", "Why would you like to be a doctor?"],
+    6: ["Where is the music room?", "Is there a library in your school?"],
+    7: ["What school activity do you like?", "Why do you like singing songs?"],
+    8: ["Where are the crayons?", "Whose bag is this?"],
+    9: ["Were you at the campsite yesterday?", "What did you do there?"],
+    10: ["Did you go to Ba Na Hills?", "How was the trip?"],
+    11: ["What did your family do in Ha Long Bay?", "Did you swim in the sea?"],
+    12: ["Will you visit your grandparents at Tet?", "What will you do?"],
+    13: ["What will you do on Children's Day?", "Will you have a party?"],
+    14: ["How do you stay healthy?", "How often do you exercise?"],
+    15: ["What's the matter with you?", "What should I do for a cold?"],
+    16: ["What's the weather like in summer?", "What do you wear when it's cold?"],
+    17: ["Who is the main character?", "What is the fox like?"],
+    18: ["Where do you want to visit?", "How can I get to Dragon Bridge?"],
+    19: ["What do you think of Hoi An?", "How far is it from Da Nang?"],
+    20: ["Where are you going this summer?", "What are you going to do?"]
+};
+
+// BỘ NÃO THÔNG MINH (KEYWORD MAPPING) - Alex trả lời
+const alexDatabase = [
+    { keys: ["hello", "hi", "hey"], ans: "Hello! I'm Alex. I'm in class 5/3. Nice to meet you!" },
+    { keys: ["name", "who are you"], ans: "My name is Alex. What's your name?" },
+    { keys: ["old", "age"], ans: "I'm nine years old. How old are you?" },
+    { keys: ["address", "where", "live"], ans: "I live at 65 Le Loi Street. It's a busy and beautiful street in the city." },
+    { keys: ["father", "dad"], ans: "My father is a doctor. He works in a big hospital." },
+    { keys: ["mother", "mom"], ans: "My mother is a teacher. She works at my school." },
+    { keys: ["family", "people"], ans: "There are four people in my family: my parents, my sister and me." },
+    { keys: ["job", "future", "want to be", "pilot"], ans: "I'd like to be a pilot in the future because I want to fly planes!" },
+    { keys: ["hobby", "like doing", "interest"], ans: "I like singing and riding my bike. I also love playing table tennis." },
+    { keys: ["free time", "weekend"], ans: "In my free time, I often water the flowers and play the violin." },
+    { keys: ["subject", "study", "english"], ans: "My favourite subject is English. I have it on Mondays and Wednesdays." },
+    { keys: ["yesterday", "last week", "campsite"], ans: "Yesterday I was at the campsite. I danced around the campfire with friends!" },
+    { keys: ["summer", "ha long", "phu quoc"], ans: "Last summer I went to Ha Long Bay. It was fantastic! This summer I'm going to Phu Quoc." },
+    { keys: ["weather", "sunny", "rainy"], ans: "I like sunny weather because I can go for a walk and play sports." },
+    { keys: ["how are you", "fine", "thank"], ans: "I'm doing great! Thanks for asking. How about you?" },
+    { keys: ["can you", "ability"], ans: "I can swim and play the guitar, but I can't ride a horse." },
+    { keys: ["story", "character", "fox"], ans: "I like the story of the fox and the crow. The fox is very clever!" },
+    { keys: ["far", "distance", "kilometre"], ans: "It's about 29 kilometres from Da Nang to Hoi An. Not too far!" }
+];
+
+// Khởi tạo danh sách Unit
+const unitSel = document.getElementById('unitSel');
+for(let i=1; i<=20; i++) {
+    let opt = document.createElement('option');
+    opt.value = i; opt.innerHTML = "Unit " + i;
+    unitSel.appendChild(opt);
+}
+
+let recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+recognition.lang = 'en-US';
+recognition.interimResults = false;
+
+let currentQ = 0;
+let score = 0;
+
+function startFresh() {
+    currentQ = 0; score = 0;
+    document.getElementById('cert').style.display = 'none';
+    document.getElementById('feedback').style.display = 'none';
+    const mode = document.getElementById('modeSel').value;
+    
+    let intro = (mode === 'ai-ask') ? units[unitSel.value][0] : "I am ready! Ask me about my address, my family or my job!";
+    document.getElementById('alexSaying').innerText = intro;
+    speak(intro);
+}
+
+function toggleMic() {
+    try {
+        recognition.start();
+        document.getElementById('micBtn').innerText = "🛑 ALEX IS LISTENING...";
+        document.getElementById('micBtn').classList.add('recording');
+    } catch(e) {}
+}
+
+recognition.onresult = (event) => {
+    const text = event.results[0][0].transcript;
+    const conf = event.results[0][0].confidence;
+    document.getElementById('userSaying').innerText = "You: " + text;
+    resetBtn();
+    
+    if(document.getElementById('modeSel').value === 'ai-ask') {
+        processAIAsk(text, conf);
+    } else {
+        processStdAsk(text);
+    }
+};
+
+function processAIAsk(text, conf) {
+    // Sửa lỗi phát âm
+    let html = "";
+    text.split(" ").forEach(word => {
+        if(conf > 0.8) html += `<span class="correct">${word}</span> `;
+        else html += `<span class="improve" onclick="speak('${word}')">${word}</span> `;
+    });
+    document.getElementById('feedback').style.display = 'block';
+    document.getElementById('feedback').innerHTML = "Check: " + html;
+
+    // Chuyển câu hỏi
+    currentQ++;
+    const qList = units[unitSel.value];
+    if(currentQ < qList.length) {
+        setTimeout(() => {
+            document.getElementById('alexSaying').innerText = qList[currentQ];
+            speak(qList[currentQ]);
+        }, 2000);
+    } else {
+        setTimeout(finish, 1500);
+    }
+}
+
+function processStdAsk(text) {
+    let input = text.toLowerCase();
+    let found = alexDatabase.find(item => item.keys.some(k => input.includes(k)));
+    
+    let response = found ? found.ans : "That's a good question! But I don't know yet. Can you ask about my home or my job?";
+    document.getElementById('alexSaying').innerText = response;
+    speak(response);
+    
+    score++;
+    if(score >= 5) setTimeout(finish, 4000);
+}
+
+function resetBtn() {
+    document.getElementById('micBtn').innerText = "🎙 START SPEAKING";
+    document.getElementById('micBtn').classList.remove('recording');
+}
+
+function speak(t) {
+    window.speechSynthesis.cancel();
+    let utterance = new SpeechSynthesisUtterance(t);
+    utterance.lang = 'en-GB'; utterance.rate = 0.9;
+    window.speechSynthesis.speak(utterance);
+}
+
+function finish() {
+    document.getElementById('clap').play();
+    document.getElementById('cert').style.display = 'block';
+    document.getElementById('certName').innerText = document.getElementById('nameInp').value || "Smart Student";
+    document.getElementById('cert').scrollIntoView({behavior: "smooth"});
+}
+
+window.onload = startFresh;
+</script>
+</body>
+</html>
